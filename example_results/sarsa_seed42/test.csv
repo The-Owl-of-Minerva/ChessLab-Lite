@@ -1,0 +1,5 @@
+algorithm,seed,episodes,start_mode,opponent,games,win_rate,mean_reward,mean_steps,stalemate,capture,timeout,q_entries
+sarsa,42,10000,fixed,random,500,1.0,1.0,3.504,0.0,0.0,0.0,3471
+sarsa,42,10000,fixed,capture,500,1.0,1.0,3.504,0.0,0.0,0.0,3471
+sarsa,42,10000,varied,random,500,0.544,0.544,5.92,0.048,0.396,0.012,3471
+sarsa,42,10000,varied,capture,500,0.396,0.396,4.334,0.03,0.572,0.002,3471

@@ -1,0 +1,15 @@
+{
+  "algorithm": "qlearning",
+  "seed": 43,
+  "episodes": 10000,
+  "eval_every": 1000,
+  "eval_games": 500,
+  "alpha": 0.2,
+  "gamma": 0.95,
+  "epsilon": 0.2,
+  "train_start": "fixed",
+  "limit": 30,
+  "train_opponent": "random",
+  "checkpoint_eval_seed": 810001,
+  "final_test_seed": 910001
+}

@@ -1,0 +1,5 @@
+algorithm,seed,episodes,start_mode,opponent,games,win_rate,mean_reward,mean_steps,stalemate,capture,timeout,q_entries
+qlearning,42,10000,fixed,random,500,1.0,1.0,3.504,0.0,0.0,0.0,3243
+qlearning,42,10000,fixed,capture,500,1.0,1.0,3.504,0.0,0.0,0.0,3243
+qlearning,42,10000,varied,random,500,0.582,0.582,6.244,0.038,0.376,0.004,3243
+qlearning,42,10000,varied,capture,500,0.428,0.428,4.512,0.02,0.552,0.0,3243

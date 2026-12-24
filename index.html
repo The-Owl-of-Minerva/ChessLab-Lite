@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChessLab Lite</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header><h1>ChessLab <span>Lite</span></h1><p>Teach an agent to checkmate with a king and rook.</p></header>
+<div class="layout">
+<section class="panel game">
+<div class="heading"><h2>Endgame</h2><span class="tag">4 × 4 chess</span></div>
+<div id="board" aria-label="Four by four chessboard"></div>
+<p id="status" role="status">White to move.</p>
+<div class="actions"><button id="move">AI move</button><button id="reset" class="secondary">New game</button></div>
+<label class="toggle"><input type="checkbox" id="human" checked> Play Black yourself</label>
+<p class="hint">White is the learning agent. Click a highlighted square to move the black king, or turn off manual play for a random opponent.</p>
+</section>
+<section class="panel">
+<h2>Training</h2>
+<div class="stats">
+<div><small>Episodes</small><strong id="episodes">0</strong></div>
+<div><small>Test win rate</small><strong id="wins">—</strong></div>
+<div><small>Learned Q-values</small><strong id="entries">0</strong></div>
+</div>
+<label for="epsilon">Exploration (ε) <output id="epsilonValue">0.20</output></label>
+<input id="epsilon" type="range" min="0.02" max="1" step=".01" value=".2">
+<div class="actions"><button id="train">Train 5,000 games</button><button id="clear" class="secondary">Reset model</button></div>
+<p class="hint" id="progress" role="status">Training uses a random legal opponent. Evaluation uses 200 fresh games without learning.</p>
+<h3>Evaluation history</h3>
+<canvas width="600" height="220" id="chart" role="img" aria-label="Test win rate by training checkpoint"></canvas>
+<h3>Top candidate moves</h3>
+<ol id="values"></ol>
+<p class="hint">Q-values estimate discounted future reward; they are not win probabilities.</p>
+</section>
+</div>
+<footer>Tabular Q-learning · α = 0.2 · γ = 0.95 · checkmate +1 · draw and rook loss 0</footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
