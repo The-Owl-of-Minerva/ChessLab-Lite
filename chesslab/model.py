@@ -83,3 +83,4 @@ def choose_move(model,board,device,rng,temperature=1.0):
     if move not in board.legal_moves:
         raise RuntimeError("Legal-action encoder produced an invalid move")
     return move,state,ids,i,float(logp[i]),value
+

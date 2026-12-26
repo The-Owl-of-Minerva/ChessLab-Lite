@@ -26,8 +26,14 @@ def save_model(path,model,metadata):
 
 def load_model(path,device):
     payload=torch.load(Path(path),map_location="cpu",weights_only=True)
+    from .az import FORMAT, make_model
+    if payload["format"] == FORMAT:
+        model = make_model(payload["config"])
+        model.load_state_dict(payload["state_dict"])
+        return model.to(device).eval(), payload["metadata"]
     if payload["format"]!="chesslab-0.4":
         raise ValueError("Unknown checkpoint format")
     model=PolicyValueNet(payload["channels"],payload["hidden"])
     model.load_state_dict(payload["state_dict"])
     return model.to(device).eval(),payload.get("metadata",{})
+

@@ -48,3 +48,4 @@ def material(board: chess.Board) -> float:
     values={chess.PAWN:1, chess.KNIGHT:3, chess.BISHOP:3, chess.ROOK:5, chess.QUEEN:9}
     return sum(value*(len(board.pieces(piece,chess.WHITE))-len(board.pieces(piece,chess.BLACK)))
                for piece,value in values.items())/39.0
+

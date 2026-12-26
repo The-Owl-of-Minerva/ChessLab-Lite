@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChessLab · 对局报告</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ec;color:#173d33;font:15px/1.55 system-ui,sans-serif}
+header{background:#113c32;color:white}header>div,main{width:min(1080px,92%);margin:auto}
+header>div,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{height:68px}header strong{font:700 24px Georgia}header span{letter-spacing:2px;font-size:11px;color:#c4d6ca}
+main{padding:32px 0 48px}h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,34px);letter-spacing:-.6px}h2{font-size:17px}
+small,p{color:#586e64;font-size:13px}small{display:block}a{color:#17644e;text-underline-offset:4px}
+section,.stats{background:#fffefa;border:1px solid #dce0d5;border-radius:16px;padding:20px}
+.stats{display:grid;grid-template-columns:1.3fr repeat(4,1fr);margin:22px 0;gap:10px}
+.stats div{padding-left:18px;border-left:1px solid #e2e6df}.stats div:first-child{border:0;padding:0}
+b{display:block;font:600 29px/1.3 system-ui;font-variant-numeric:tabular-nums}.stats div:first-child b{color:#138262}
+.layout{display:grid;grid-template-columns:1.23fr 1fr;gap:20px;align-items:start}
+aside{display:grid;gap:16px;min-width:0}.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:8px;overflow:hidden;aspect-ratio:1;margin:14px 0;container-type:inline-size}
+.square{position:relative;background:#eee8d5;display:grid;place-items:center;line-height:1;font-size:10cqw;font-family:"DejaVu Sans","Segoe UI Symbol","Apple Symbols",serif;color:#142d28}
+.dark{background:#7da395}.hit{background:#f1d274}.hit.dark{background:#d3ae4b}.white{color:white;-webkit-text-stroke:0.28cqw #162f2b}
+i{position:absolute;left:4%;top:4%;color:#234339;font:600 2.15cqw system-ui;-webkit-text-stroke:0}i.file{inset:auto 5% 0 auto}
+button,select{font:inherit;border:1px solid #dbe4da;border-radius:8px;background:#f5f6ef;color:inherit;padding:7px 10px;cursor:pointer}
+select{max-width:70%;min-width:0}button:hover,button.active{background:#1a5947;color:white}
+button:disabled{opacity:.38;cursor:default}nav{gap:6px;margin:10px 0}nav button{flex:1}#play{flex:1.8;background:#164b3c;color:white}
+input{width:100%;accent-color:#19674f}#list{max-height:168px;overflow:auto;margin:12px 0;display:grid;grid-template-columns:42px 1fr 1fr;gap:4px;align-items:center}#list button{padding:4px;background-color:transparent;border-color:transparent;text-align:left;font:15px monospace}
+#list button:hover,#list button.active{background:#e1eee3;color:#143b31}#list small{text-align:center}
+#choices{margin-top:12px}.bar{display:grid;grid-template-columns:64px 1fr 42px;gap:12px;align-items:center;margin:7px 0;font:14px monospace}
+.bar div{height:8px;background:#edf0ea;border-radius:4px}.bar em{display:block;height:100%;border-radius:4px;background:#3c876c}
+#curve{display:block;width:100%;height:auto;margin:8px 0}footer{margin:20px 0}
+[hidden]{display:none!important}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{padding:13px;gap:4px}.stats div{padding-left:7px}
+b{font-size:20px}small{font-size:12px}section{padding:14px}.row{gap:6px}header span{font-size:9px;letter-spacing:1px}main{padding:22px 0}}
+</style>
+<header><div><strong>♞ &nbsp;ChessLab</strong><span>V0.5 &nbsp; / &nbsp; MATCH REPORT</span></div></header>
+<main>
+<section id="empty"><h1>等待评估结果</h1><p>请在服务器运行 evaluate_az.py，然后打开输出目录中的 index.html。本页不连接训练服务器。</p></section>
+<div id="report" hidden>
+<div class="row"><h1 id="title"></h1><a href="./games.pgn" download>棋谱 PGN ↓</a></div>
+<p id="config"></p><div class="stats" id="stats"></div>
+<div class="layout">
+<section>
+<div class="row"><h2>对局回放</h2><select aria-label="选择对局" id="game"></select></div>
+<div class="board" id="board" aria-label="白方在下"></div>
+<div class="row"><small id="ply"></small><small id="reason"></small></div>
+<input type="range" min="0" id="seek" aria-label="回放进度">
+<nav><button id="first" aria-label="开局">|‹</button><button id="prev" aria-label="上一步">←</button><button id="play">播放</button><button id="next" aria-label="下一步">→</button><button id="last" aria-label="终局">›|</button></nav>
+</section>
+<aside>
+<section><div class="row"><h2>走法记录</h2><small>点击跳转</small></div><div id="list"></div><small id="sides"></small></section>
+<section><div class="row"><h2>候选走法</h2><small id="caption"></small></div><div id="choices"></div></section>
+<section><div class="row"><h2>训练损失</h2><small id="iter"></small></div>
+<svg id="curve" viewBox="0 0 360 112" role="img" aria-label="按轮次显示损失曲线"></svg>
+<small id="loss"></small></section>
+</aside></div>
+<footer><p>得分率按模型视角计算，胜计 1 分，和棋与截断各计 0.5 分，负计 0 分。截断单列。候选走法显示当前局面下一步的搜索访问次数，最多四项。</p></footer>
+</div>
+</main>
+<script>
+'use strict';
+const data = /*CHESSLAB_REPORT*/null;
+const $=id=>document.getElementById(id), say=(id,s)=>$(id).textContent=s;
+function el(parent,tag,text,cls=''){const x=document.createElement(tag);x.className=cls;x.textContent=text;parent.appendChild(x);return x}
+if(data){
+const {settings:s,games,counts:c,history:h}=data;
+$('empty').hidden=true;$('report').hidden=false;
+say('title',s.candidate+'  vs  '+s.opponent);
+say('config',s.pairs+' 组换色对局 · 每步 '+s.simulations+' 次搜索模拟 · 随机开局 '+s.opening_plies+' 半步 · 上限 '+s.max_plies+' 半步（开局后）');
+for(const [label,value] of [['得分率',(data.score*100).toFixed(1)+'%'],['胜',c.win],['和',c.draw],['负',c.loss],['截断',c.cap]]){
+ const box=el($('stats'),'div','');el(box,'small',label);el(box,'b',value)}
+const labels={cap:'截断',win:'胜',draw:'和',loss:'负'};
+games.forEach((g,i)=>el($('game'),'option','组 '+g.pair+' · 模型执'+(g.white?'白':'黑')+' · '+labels[g.status]).value=i);
+let game,at=0,timer=null,buttons=[];
+const pieces={k:'♚',q:'♛',b:'♝',n:'♞',r:'♜',p:'♟'};
+function draw(n){
+ const frames=game.frames,f=frames[n];at=n;$('seek').value=n;
+ $('board').replaceChildren();
+ const squares=f.fen.replaceAll('/','').replace(/[1-8]/g,x=>' '.repeat(+x));
+ Array.from(squares).forEach((ch,i)=>{
+  const rank=8-Math.floor(i/8),file='abcdefgh'[i%8];
+  const cls='square'+((rank+i)%2?' dark':'')+(f.uci.includes(file+rank)?' hit':'')+(/[A-Z]/.test(ch)?' white':'');
+  const cell=el($('board'),'div',pieces[ch.toLowerCase()]||'',cls);
+  if(i%8===0)el(cell,'i',rank);if(rank===1)el(cell,'i',file,'file')});
+ say('ply',n+' / '+(frames.length-1)+' 半步  '+f.san);
+ say('reason',game.result+' · '+game.reason);
+ buttons.forEach((b,i)=>b.classList.toggle('active',i===n-1));
+ const list=$('list'),button=buttons[n-1];
+ list.scrollTop=button?button.offsetTop-list.offsetTop-list.clientHeight/2:0;
+ $('first').disabled=$('prev').disabled=!n;$('next').disabled=$('last').disabled=n===frames.length-1;
+ const choices=frames[n+1]?.choices||[],box=$('choices');box.replaceChildren();
+ say('caption',n===frames.length-1?'已结束':(n%2?'黑方':'白方')+' · 访问次数');
+ if(!choices.length)el(box,'p',n===frames.length-1?'已到达对局末尾。':'随机走子，未运行搜索。');
+ for(const [m,v] of choices){const row=el(box,'div','','bar');el(row,'span',m);
+ el(el(row,'div',''),'em','').style.width=100*v/s.simulations+'%';el(row,'span',v)}
+ if(n===frames.length-1)stop()
+}
+function stop(){clearInterval(timer);timer=null;say('play','播放')}
+function jump(n){stop();draw(n)}
+function choose(){
+ game=games[+$('game').value];$('seek').max=game.frames.length-1;
+ say('sides','白方 '+(game.white?s.candidate:s.opponent)+'  /  黑方 '+(game.white?s.opponent:s.candidate));
+ const list=$('list');list.replaceChildren();
+ buttons=game.frames.slice(1).map((f,i)=>{if(i%2===0)el(list,'small',i/2+1+'.');
+ const b=el(list,'button',f.san);b.onclick=()=>jump(i+1);return b});jump(0)}
+$('game').onchange=choose;$('seek').oninput=e=>jump(+e.target.value);
+$('first').onclick=()=>jump(0);$('prev').onclick=()=>jump(at-1);
+$('last').onclick=()=>jump(game.frames.length-1);$('next').onclick=()=>jump(at+1);
+$('play').onclick=()=>{if(timer)return stop();if(at===game.frames.length-1)draw(0);
+ say('play','暂停');timer=setInterval(()=>draw(at+1),680)};
+choose();
+const curve=$('curve'),end=h[h.length-1],fmt=v=>v==null?'无标签':v.toFixed(3);
+say('iter','第 '+end.iteration+' 轮');
+say('loss','策略（绿） '+fmt(end.policy_loss)+'   /   价值（橙） '+fmt(end.value_loss));
+const top=h.reduce((a,r)=>Math.max(a,r.policy_loss,r.value_loss||0),.01);
+function svg(tag,attrs,text=''){const x=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [a,v] of Object.entries(attrs))x.setAttribute(a,v);x.textContent=text;curve.appendChild(x)}
+for(let i=0;i<3;i++){let y=12+40*i;svg('path',{d:'M37 '+y+'H353',stroke:'#e4e6de'});
+ svg('text',{x:1,y:y+4,fill:'#586e64','font-size':11},(top*(2-i)/2).toFixed(2))}
+for(const [key,color] of [['policy_loss','#157552'],['value_loss','#c27938']]){
+ let path='',pen=false;
+ h.forEach((r,i)=>{if(r[key]==null){pen=false;return}
+ const x=38+311*i/Math.max(1,h.length-1),y=92-80*r[key]/top;
+ path+=(pen?'L':'M')+x+' '+y;pen=true;
+ if(i===h.length-1||h[i+1][key]==null)svg('circle',{cx:x,cy:y,r:3,fill:color})});
+ if(path)svg('path',{d:path,stroke:color,fill:'none','stroke-width':2})}
+svg('text',{x:38,y:108,fill:'#586e64','font-size':11},'1');
+if(h.length>1)svg('text',{x:350,y:108,'text-anchor':'end',fill:'#586e64','font-size':11},end.iteration);
+}
+</script></html>
