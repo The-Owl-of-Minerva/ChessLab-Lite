@@ -731,4 +731,14 @@ play.py          Human play / 人机对弈
 plot.py          Experiment plots / 实验绘图
 tests/           Standard-chess and learning tests / 自动化测试
 mini/            Legacy v0.3 miniature benchmark source / v0.3 旧版源码
+evaluate.py      Legacy 4×4 model evaluation / 旧版 4×4 模型评估
+docs/
+  README-v0.4.md Previous release documentation / v0.4 说明
+legacy/
+  browser/       Standalone browser demo / 早期浏览器试玩版
+  example_results/  Archived 4×4 experiments / 早期 4×4 实验结果
 ```
+
+Run the browser demo from `legacy/browser/` with `npm run dev`. Run the Python commands above from the repository root.
+
+早期试玩版请在 `legacy/browser/` 中执行 `npm run dev`。上文的 Python 命令仍在仓库根目录执行。
